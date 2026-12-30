@@ -12,7 +12,7 @@ const TEXTOS = {
   saudacao: "Primeira mensagem (cliente nova)",
   naoEntendi: "Quando o robô não entende",
   midia: "Quando chega foto, áudio ou arquivo",
-  foraDoHorario: "Fora do horário",
+  foraDoHorario: "Aviso fora do horário (acrescentado à resposta)",
   atendente: "Quando pede ATENDENTE",
   saiu: "Quando pede SAIR",
   voltou: "Quando pede VOLTAR",
@@ -20,10 +20,10 @@ const TEXTOS = {
 const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const CSV_INICIAL = $("#csv").value;
 
-let senha = "";    // fica só na memória: ao recarregar a página, entre de novo
+let senha = "";
 let estado = null;
-let salvo = "";    // retrato das mensagens salvas, para saber se há mudanças
-let relogio = null; // acompanha a campanha em andamento
+let salvo = "";
+let relogio = null;
 
 /* ---- Avisos na tela ---- */
 let sumir;
@@ -32,10 +32,9 @@ function avisar(texto, erro = false) {
   if (!texto) return $("#aviso").replaceChildren();
   const fechar = criar("button", { type: "button", textContent: "Fechar", onclick: () => avisar("") });
   $("#aviso").replaceChildren(criar("div", { className: erro ? "erro" : "" }, criar("span", { textContent: texto }), fechar));
-  if (!erro) sumir = setTimeout(avisar, 6000, ""); // erros ficam até serem fechados
+  if (!erro) sumir = setTimeout(avisar, 6000, "");
 }
 
-// Toda conversa com o servidor passa por aqui, traduzindo as falhas para português claro.
 async function api(rota, corpo) {
   let r, dados;
   try {
@@ -55,7 +54,6 @@ async function api(rota, corpo) {
   return dados;
 }
 
-// Liga um evento; enquanto a ação roda, trava o botão e mostra o que está acontecendo.
 const ao = (seletor, evento, acao, esperando) =>
   $(seletor).addEventListener(evento, async (ev) => {
     ev.preventDefault();
@@ -70,7 +68,6 @@ const ao = (seletor, evento, acao, esperando) =>
     finally {
       if (botao && esperando) {
         botao.disabled = false;
-        // A ação pode ter trocado o texto do botão (ex.: pausar/ligar).
         if (botao.textContent === esperando) botao.textContent = rotulo;
         if (document.activeElement === document.body) foco?.focus({ preventScroll: true });
       }
@@ -79,25 +76,43 @@ const ao = (seletor, evento, acao, esperando) =>
 
 /* ---- Situação ---- */
 function desenharSituacao() {
-  $("#situacao").textContent = estado.pausado ? "⏸️ Pausado: nenhuma resposta automática é enviada." : "✅ Ativo: respondendo automaticamente.";
+  $("#situacao").textContent = estado.pausado
+    ? "⏸️ Pausado: nenhuma resposta automática é enviada."
+    : "✅ Ativo: respondendo automaticamente.";
   $("#pausa").textContent = estado.pausado ? "Ligar robô" : "Pausar robô";
-  const ok = (v) => (v ? "configurado" : "falta configurar (peça ajuda a quem instalou)");
+  const ok = (v) => (v ? "configurado" : "falta configurar");
   $("#conexoes").textContent = `WhatsApp: ${ok(estado.whatsapp)}. Instagram: ${ok(estado.instagram)}.`;
 }
 
-/* ---- Mensagens ---- */
+/* ---- Mensagens / palavras-chave ---- */
 const campoTexto = (props) => criar("textarea", { rows: 3, maxLength: 1000, required: true, ...props });
 
 function blocoRegra(regra = { palavras: [], resposta: "" }) {
-  const bloco = criar("fieldset", {},
+  const bloco = criar("fieldset", { className: "regra" },
     criar("legend", {}),
-    criar("label", {}, "Palavras (separadas por vírgula)", criar("input", { className: "palavras", value: regra.palavras.join(", "), required: true })),
-    criar("label", {}, "Resposta", campoTexto({ className: "resposta", value: regra.resposta })));
+    criar("label", {},
+      "Palavras-chave (separadas por vírgula)",
+      criar("input", {
+        className: "palavras",
+        value: regra.palavras.join(", "),
+        required: true,
+        placeholder: "ex.: preço, preco, valor, quanto",
+        autocomplete: "off",
+      }),
+      criar("span", { className: "ajuda", textContent: "Se a cliente escrever qualquer uma dessas palavras, esta resposta é usada." }),
+    ),
+    criar("label", {},
+      "Resposta automática",
+      campoTexto({ className: "resposta", value: regra.resposta, placeholder: "Texto que o robô vai enviar…" }),
+    ),
+  );
   bloco.append(criar("button", {
-    type: "button", className: "secundario", textContent: "Remover esta resposta",
+    type: "button",
+    className: "secundario",
+    textContent: "Remover",
     onclick: () => {
       const vazio = !bloco.querySelector(".palavras").value && !bloco.querySelector(".resposta").value;
-      if (!vazio && !confirm("Remover esta resposta? Ela só sai de vez quando você salvar.")) return;
+      if (!vazio && !confirm("Remover esta palavra-chave? Ela só some de vez quando você salvar.")) return;
       bloco.remove();
       numerarRegras();
       conferirMudancas();
@@ -108,7 +123,7 @@ function blocoRegra(regra = { palavras: [], resposta: "" }) {
 }
 
 const numerarRegras = () =>
-  document.querySelectorAll("#regras legend").forEach((l, i) => (l.textContent = `Resposta ${i + 1}`));
+  document.querySelectorAll("#regras legend").forEach((l, i) => (l.textContent = `Palavra-chave ${i + 1}`));
 
 function desenharMensagens() {
   const m = estado.mensagens;
@@ -117,17 +132,18 @@ function desenharMensagens() {
       criar("label", {}, criar("input", { type: "checkbox", value: i, checked: m.horario.dias.includes(i) }), nome)));
   const hora = (id, titulo, valor) => criar("label", {}, titulo,
     criar("input", { type: "number", inputMode: "numeric", id, min: 0, max: 24, value: valor, required: true }));
-  $("#campos").replaceChildren(dias,
+  $("#campos").replaceChildren(
+    dias,
     criar("div", { className: "horas" }, hora("inicio", "Abre às (hora)", m.horario.inicio), hora("fim", "Fecha às (hora)", m.horario.fim)),
     ...Object.entries(TEXTOS).map(([chave, titulo]) =>
-      criar("label", {}, titulo, campoTexto({ id: chave, value: m[chave] ?? m.naoEntendi }))));
+      criar("label", {}, titulo, campoTexto({ id: chave, value: m[chave] ?? m.naoEntendi }))),
+  );
   $("#regras").replaceChildren(...m.regras.map(blocoRegra));
   numerarRegras();
   salvo = JSON.stringify(lerMensagens());
   conferirMudancas();
 }
 
-// Junta o que está na tela no mesmo formato do mensagens.json.
 function lerMensagens() {
   return {
     horario: {
@@ -155,7 +171,6 @@ function conferirMudancas() {
   $("#teste-alerta").hidden = !mudou;
 }
 
-// Mesmas exigências do servidor, mas apontando o campo com problema.
 function validarCampos() {
   const inicio = $("#inicio"), fim = $("#fim");
   fim.setCustomValidity(Number(inicio.value) < Number(fim.value) ? "" : "A hora de fechar precisa ser depois da hora de abrir.");
@@ -196,6 +211,10 @@ ao("#teste", "submit", async () => {
   fala.scrollIntoView({ block: "nearest" });
 }, "Testando…");
 
+ao("#limpar-conversa", "click", () => {
+  $("#conversa").replaceChildren();
+});
+
 ao("#nova", "click", () => {
   const bloco = blocoRegra();
   $("#regras").append(bloco);
@@ -210,14 +229,13 @@ ao("#desfazer", "click", () => {
   if (confirm("Descartar as mudanças e voltar ao que está salvo?")) desenharMensagens();
 });
 
-// O navegador só envia o formulário se tudo for válido; confere antes do clique.
 $("#salvar").addEventListener("click", validarCampos);
 
 ao("#mensagens", "submit", async () => {
   const novas = lerMensagens();
   await api("mensagens", novas);
   estado.mensagens = novas;
-  salvo = JSON.stringify(novas); // o que for digitado durante o envio continua "não salvo"
+  salvo = JSON.stringify(novas);
   conferirMudancas();
   avisar("Mensagens salvas.");
 }, "Salvando…");
@@ -233,7 +251,6 @@ const resumo = (r, simulacao) => [
 
 const dizer = (texto) => ($("#andamento").textContent = texto);
 
-// Mostra a situação do envio real e continua conferindo enquanto ele roda.
 function mostrarCampanha(c) {
   clearTimeout(relogio);
   $("#enviar").disabled = c.rodando;
@@ -252,7 +269,6 @@ function mostrarCampanha(c) {
   }
 }
 
-// Confere o preenchimento e devolve o que está escrito agora.
 function lerCampanha() {
   const modelo = $("#modelo").value.trim();
   if (!/^[a-z0-9_]+$/.test(modelo)) {
@@ -274,14 +290,12 @@ ao("#simular", "click", async () => {
 }, "Simulando…");
 
 ao("#enviar", "click", async () => {
-  // A mesma lista é simulada e enviada, mesmo que o campo seja editado no meio do caminho.
   const dados = lerCampanha();
-  const { resultado } = await campanha(dados, false); // simula antes, para dizer quantas vão receber
+  const { resultado } = await campanha(dados, false);
   if (!resultado.enviados) return dizer(`Ninguém para receber: ${resumo(resultado, true)}`);
   const quantas = plural(resultado.enviados, "cliente", "clientes");
   if (!confirm(`Enviar mensagem de verdade para ${quantas}? Pode haver cobrança e não dá para desfazer.`)) return;
   await campanha(dados, true);
-  // Espera o botão ser liberado por "ao" antes de travá-lo de novo.
   setTimeout(mostrarCampanha, 0, { rodando: true });
 }, "Aguarde…");
 
@@ -291,7 +305,6 @@ ao("#atualizar", "click", async () => {
   if (!campanha.rodando && !campanha.resultado) dizer("Nenhum envio desde que o servidor ligou.");
 }, "Consultando…");
 
-// Avisa antes de fechar ou recarregar a página com algo não salvo.
 window.addEventListener("beforeunload", (ev) => {
   if (temMudancas() || $("#csv").value !== CSV_INICIAL) ev.preventDefault();
 });

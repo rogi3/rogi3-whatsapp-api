@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Painel de atendimento</title>
+  <title>Painel de atendimento — Gabriella</title>
   <link rel="stylesheet" href="painel.css">
 </head>
 <body>
   <!-- 1. Entrada -->
   <form id="entrar">
     <h1>Painel de atendimento</h1>
+    <p class="subtitulo">WhatsApp + Instagram · respostas automáticas</p>
     <label>Senha <input type="password" id="senha" required autocomplete="current-password"></label>
     <label class="opcao"><input type="checkbox" id="mostrar"> Mostrar senha</label>
     <button>Entrar</button>
   </form>
 
-  <!-- Atalhos fixos no topo, para não precisar rolar muito no celular -->
+  <!-- Atalhos fixos no topo -->
   <nav id="menu" aria-label="Partes do painel" hidden>
     <a href="#robo">Robô</a>
     <a href="#testar">Testar</a>
@@ -25,6 +26,7 @@
 
   <main id="painel" hidden>
     <h1>Painel de atendimento</h1>
+    <p class="subtitulo">Edite textos, palavras-chave e teste antes de publicar</p>
 
     <!-- 2. Situação do robô -->
     <section id="robo" aria-labelledby="t-robo">
@@ -34,28 +36,33 @@
       <button type="button" id="pausa"></button>
     </section>
 
-    <!-- 3. Simulador: funciona sem as chaves da Meta -->
+    <!-- 3. Simulador -->
     <section id="testar" aria-labelledby="t-testar">
       <h2 id="t-testar">Testar respostas</h2>
-      <p>Escreva como se fosse uma cliente. Nada é enviado de verdade.</p>
+      <p>Escreva como se fosse uma cliente. <strong>Nada é enviado de verdade.</strong></p>
+      <p class="dica">Sugestões: <code>oi</code> · <code>preço</code> · <code>agendar</code> · <code>atendente</code> · <code>sair</code> · <code>voltar</code></p>
       <p class="alerta" id="teste-alerta" hidden>Há mudanças não salvas: o teste usa as mensagens já salvas.</p>
       <div id="conversa" role="log" aria-label="Conversa de teste"></div>
       <form id="teste">
         <input id="texto" placeholder="Ex.: qual o valor?" aria-label="Mensagem de teste" autocomplete="off" enterkeyhint="send" required>
         <button>Enviar teste</button>
       </form>
+      <button type="button" id="limpar-conversa" class="secundario">Limpar conversa</button>
     </section>
 
-    <!-- 4. Textos e horário (os campos são criados pelo painel.js) -->
+    <!-- 4. Textos e horário -->
     <section id="textos" aria-labelledby="t-textos">
       <h2 id="t-textos">Mensagens</h2>
+      <p class="dica">Altere os textos e as palavras-chave. Depois clique em <strong>Salvar mensagens</strong>.</p>
       <form id="mensagens">
         <div id="campos"></div>
-        <h3>Respostas por palavra</h3>
-        <p>Quando a cliente escrever uma das palavras, o robô manda a resposta.</p>
+
+        <h3>Respostas por palavra-chave</h3>
+        <p>Quando a cliente escrever <em>qualquer uma</em> das palavras, o robô manda a resposta.</p>
+        <p class="dica">Dica: use variações sem acento também (ex.: preço, preco).</p>
         <div id="regras"></div>
-        <button type="button" id="nova" class="secundario">+ Adicionar resposta</button>
-        <!-- Com mudanças pendentes, esta barra acompanha a rolagem -->
+        <button type="button" id="nova" class="secundario">+ Adicionar palavra-chave</button>
+
         <div class="barra">
           <span id="estado-salvo" role="status"></span>
           <button type="button" id="desfazer" class="secundario">Desfazer</button>
@@ -67,6 +74,7 @@
     <!-- 5. Campanha do WhatsApp -->
     <section id="campanha" aria-labelledby="t-campanha">
       <h2 id="t-campanha">Campanha no WhatsApp</h2>
+      <p class="dica">Só funciona com modelo de mensagem <strong>aprovado</strong> pela Meta e WhatsApp configurado.</p>
       <label>Nome do modelo aprovado pela Meta
         <input id="modelo" placeholder="lembrete_retorno" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="dica-modelo">
       </label>
@@ -75,12 +83,16 @@
         <textarea id="csv" rows="6" spellcheck="false" autocapitalize="none" aria-describedby="dica-csv">telefone,nome,consentimento
 </textarea>
       </label>
-      <p class="dica" id="dica-csv">Deixe a primeira linha como está. Depois escreva telefone (55 + DDD + número), nome e sim ou nao. Exemplo: 5513999999999,Maria,sim</p>
+      <p class="dica" id="dica-csv">Deixe a primeira linha. Depois: telefone (55 + DDD + número), nome e sim ou nao.<br>Exemplo: <code>5513999999999,Maria,sim</code></p>
       <button type="button" id="simular">1. Simular (não envia)</button>
       <button type="button" id="enviar">2. Enviar de verdade</button>
       <button type="button" id="atualizar" class="secundario">Ver andamento</button>
       <p id="andamento" role="status"></p>
     </section>
+
+    <footer class="rodape">
+      <p>Documentação: veja <code>DOCUMENTACAO.md</code> e <code>GUIA_TESTE.md</code> no repositório.</p>
+    </footer>
   </main>
 
   <div id="aviso" role="alert"></div>
