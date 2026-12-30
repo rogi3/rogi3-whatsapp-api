@@ -1,0 +1,17 @@
+/* Cores do painel: mude aqui para mudar tudo. */
+:root { --fundo: #f5efec; --escuro: #231f1d; --destaque: #dcb9a6; --borda: #d8c7bd; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; font: 16px/1.5 system-ui, sans-serif; background: var(--fundo); color: var(--escuro); }
+main, #entrar { max-width: 640px; margin: auto; }
+section { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.2rem; margin-top: 0; }
+label { display: block; margin: 12px 0; }
+input, textarea { display: block; width: 100%; font: inherit; padding: 10px; border: 1px solid var(--borda); border-radius: 8px; }
+input[type="checkbox"] { display: inline; width: auto; margin: 0 4px 0 0; }
+.dias label { display: inline-block; margin: 0 12px 8px 0; }
+fieldset { border: 1px solid var(--borda); border-radius: 8px; margin: 0 0 12px; }
+button { font: inherit; padding: 10px 18px; margin: 4px 4px 4px 0; border: 0; border-radius: 99px; background: var(--escuro); color: #fff; cursor: pointer; }
+#conversa p { padding: 8px 12px; border-radius: 10px; background: var(--fundo); white-space: pre-wrap; }
+#conversa p.eu { background: var(--destaque); margin-left: 20%; }
+#aviso { position: sticky; bottom: 8px; max-width: 640px; margin: auto; padding: 10px; background: var(--escuro); color: #fff; border-radius: 8px; }
+#aviso:empty { display: none; }

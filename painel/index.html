@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel de atendimento</title>
+  <link rel="stylesheet" href="painel.css">
+</head>
+<body>
+  <!-- 1. Entrada -->
+  <form id="entrar">
+    <h1>Painel de atendimento</h1>
+    <label>Senha <input type="password" id="senha" required autocomplete="current-password"></label>
+    <button>Entrar</button>
+  </form>
+
+  <main id="painel" hidden>
+    <h1>Painel de atendimento</h1>
+
+    <!-- 2. Situação do robô -->
+    <section>
+      <h2>Robô</h2>
+      <p id="situacao"></p>
+      <p id="conexoes"></p>
+      <button type="button" id="pausa"></button>
+    </section>
+
+    <!-- 3. Simulador: funciona sem as chaves da Meta -->
+    <section>
+      <h2>Testar respostas</h2>
+      <p>Nada é enviado. Salve as mensagens antes de testar as mudanças.</p>
+      <div id="conversa" aria-live="polite"></div>
+      <form id="teste">
+        <input id="texto" placeholder="Ex.: qual o valor?" aria-label="Mensagem de teste" required>
+        <button>Enviar teste</button>
+      </form>
+    </section>
+
+    <!-- 4. Textos e horário (os campos são criados pelo painel.js) -->
+    <section>
+      <h2>Mensagens</h2>
+      <form id="mensagens">
+        <div id="campos"></div>
+        <h3>Respostas por palavra</h3>
+        <div id="regras"></div>
+        <button type="button" id="nova">Adicionar resposta</button>
+        <button>Salvar mensagens</button>
+      </form>
+    </section>
+
+    <!-- 5. Campanha do WhatsApp -->
+    <section>
+      <h2>Campanha no WhatsApp</h2>
+      <label>Nome do modelo aprovado pela Meta <input id="modelo" placeholder="lembrete_retorno"></label>
+      <label>Clientes, uma por linha
+        <textarea id="csv" rows="6">telefone,nome,consentimento
+</textarea>
+      </label>
+      <p>Formato: 5513999999999,Maria,sim</p>
+      <button type="button" id="simular">Simular</button>
+      <button type="button" id="enviar">Enviar de verdade</button>
+      <button type="button" id="atualizar">Ver andamento</button>
+    </section>
+  </main>
+
+  <p id="aviso" role="status"></p>
+  <script src="painel.js"></script>
+</body>
+</html>

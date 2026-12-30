@@ -1,0 +1,14 @@
+{
+  "horario": { "dias": [2, 3, 4, 5, 6], "inicio": 9, "fim": 19 },
+  "saudacao": "Oi! Que bom ter você aqui 💕 Este é o atendimento automático da Gabriella. Escreva: PREÇO, ENDEREÇO, AGENDAR ou ATENDENTE. Para não receber mais mensagens, escreva SAIR.",
+  "foraDoHorario": "No momento estamos fora do horário de atendimento, mas respondemos assim que possível.",
+  "naoEntendi": "Não entendi 😊 Escreva PREÇO, ENDEREÇO, AGENDAR ou ATENDENTE.",
+  "atendente": "Certo! Vou deixar sua conversa para a Gabriella responder pessoalmente.",
+  "saiu": "Pronto, você não vai mais receber mensagens automáticas. Para voltar, escreva VOLTAR.",
+  "voltou": "Que bom! As mensagens automáticas foram reativadas.",
+  "regras": [
+    { "palavras": ["preço", "preco", "valor", "quanto"], "resposta": "O valor depende do serviço e do comprimento do cabelo. Qual serviço você quer? Se puder, mande uma foto." },
+    { "palavras": ["endereço", "endereco", "onde", "local"], "resposta": "Atendemos no Salão Nale Beauty Hair, em Peruíbe - SP, com hora marcada." },
+    { "palavras": ["agendar", "horário", "horario", "marcar"], "resposta": "Claro! Qual serviço, dia e período você prefere? A Gabriella confirma o horário." }
+  ]
+}

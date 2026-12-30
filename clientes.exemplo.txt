@@ -1,0 +1,3 @@
+telefone,nome,consentimento
+5513999990001,Maria,sim
+5513999990002,Ana,nao
