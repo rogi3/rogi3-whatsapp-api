@@ -8,6 +8,8 @@ export function chave(id: string): string {
   return id.replace(/^55(\d{2})9(\d{8})$/, "55$1$2");
 }
 
+// Tabelas: contatos (quem saiu ou está com atendente), ajustes (o que o painel salvou),
+// eventos (mensagens já tratadas, pois a Meta repete avisos) e envios (campanhas).
 export function abrirBanco(arquivo: string) {
   const db = new DatabaseSync(arquivo);
   db.exec(`
@@ -31,10 +33,28 @@ export function abrirBanco(arquivo: string) {
         .run(canal, chave(id), c.optout, c.humano_ate);
     },
     jaEnviado: (campanha: string, id: string) => !!db.prepare("SELECT 1 FROM envios WHERE campanha = ? AND id = ?").get(campanha, chave(id)),
-    marcarEnvio: (campanha: string, id: string, quando: number) =>
-      db.prepare("INSERT OR IGNORE INTO envios VALUES (?, ?, ?)").run(campanha, chave(id), quando),
+    // O cliente já conta no limite desde "desde"? (não ocupa uma segunda vaga)
+    enviadoDesde: (id: string, desde: number) => !!db.prepare("SELECT 1 FROM envios WHERE id = ? AND quando > ?").get(chave(id), desde),
     destinatariosDesde: (desde: number) =>
       (db.prepare("SELECT COUNT(DISTINCT id) AS n FROM envios WHERE quando > ?").get(desde) as { n: number }).n,
+    // Reserva a vaga ANTES de enviar. É uma transação só: o painel e o comando de campanha
+    // rodando juntos não repetem o envio nem passam do limite de 24 h.
+    reservarEnvio(campanha: string, id: string, quando: number, limite: number): "ok" | "repetido" | "limite" {
+      const k = chave(id);
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        if (db.prepare("SELECT 1 FROM envios WHERE campanha = ? AND id = ?").get(campanha, k)) return "repetido";
+        const { n } = db.prepare("SELECT COUNT(DISTINCT id) AS n FROM envios WHERE quando > ? AND id <> ?")
+          .get(quando - 24 * 3600_000, k) as { n: number };
+        if (n >= limite) return "limite";
+        db.prepare("INSERT INTO envios VALUES (?, ?, ?)").run(campanha, k, quando);
+        return "ok";
+      } finally {
+        db.exec("COMMIT");
+      }
+    },
+    // Só quando há certeza de que nada saiu: devolve a vaga para tentar de novo depois.
+    liberarEnvio: (campanha: string, id: string) => db.prepare("DELETE FROM envios WHERE campanha = ? AND id = ?").run(campanha, chave(id)),
   };
 }
 export type Banco = ReturnType<typeof abrirBanco>;

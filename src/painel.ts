@@ -46,6 +46,7 @@ export function mensagensValidas(m: any): m is Mensagens {
   return !!h && Array.isArray(h.dias) && h.dias.every((d: unknown) => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= 6)
     && Number.isInteger(h.inicio) && Number.isInteger(h.fim) && h.inicio >= 0 && h.fim <= 24 && h.inicio < h.fim
     && ["saudacao", "foraDoHorario", "naoEntendi", "atendente", "saiu", "voltou"].every((k) => texto(m[k]))
+    && (m.midia === undefined || texto(m.midia))
     && Array.isArray(m.regras) && m.regras.every((r: any) => texto(r?.resposta) && Array.isArray(r.palavras) && r.palavras.length > 0 && r.palavras.every(texto));
 }
 
@@ -100,10 +101,12 @@ export function criarPainel({ senha, banco, mensagens, enviarModelo }: OpcoesPai
         banco.gravarAjuste("mensagens", JSON.stringify(corpo)); // sobrevive a reinícios
         return json(res, 200, { ok: true });
       }
+      // Usa um banco só de teste: nada é enviado nem gravado nos contatos reais.
       if (rota === "POST /api/simular") {
         const resposta = responder(ensaio, mensagens, "whatsapp", "teste", String(corpo.texto ?? ""));
         return json(res, 200, { resposta });
       }
+      // Sem "enviar: true" é só simulação. Um envio real por vez.
       if (rota === "POST /api/campanha") {
         const modelo = String(corpo.modelo ?? "").trim();
         if (!/^[a-z0-9_]+$/.test(modelo)) return json(res, 400, { erro: "Nome do modelo: use letras minúsculas, números e _" });

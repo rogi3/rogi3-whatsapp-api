@@ -7,6 +7,7 @@ import { responder } from "../src/bot.ts";
 import { criarServidor } from "../src/app.ts";
 import { disparar, lerCsv } from "../src/envio.ts";
 import { criarPainel } from "../src/painel.ts";
+import { EnvioIncerto } from "../src/meta.ts";
 
 const m = JSON.parse(readFileSync(new URL("../mensagens.json", import.meta.url), "utf8"));
 const util = new Date("2026-12-29T15:00:00Z"); // terça, 12h em São Paulo
@@ -69,4 +70,33 @@ test("painel: senha, mensagens, pausa e simulador", async () => {
   assert.equal(banco.lerAjuste("pausado"), "1");
   assert.match((await (await chamar("simular", { texto: "oi" })).json()).resposta, /^Olá!/);
   s.close();
+});
+
+test("campanha: falha incerta não repete; recusa libera para tentar de novo", async () => {
+  const b = abrirBanco(":memory:");
+  const clientes = lerCsv('telefone,nome,consentimento\n5513999990001,"A",sim\n551399990001,A,sim\n5513999990002,B,sim');
+  const tentativas: string[] = [];
+  const o = { campanha: "x", limite: 250, simular: false, pausaMs: 0, enviar: async (c: { telefone: string }) => {
+    tentativas.push(c.telefone);
+    if (c.telefone.endsWith("1")) throw new EnvioIncerto("demorou");
+    throw new Error("recusado");
+  } };
+  await disparar(b, clientes, o);
+  await disparar(b, clientes, o);
+  assert.deepEqual(tentativas, ["5513999990001", "5513999990002", "5513999990002"]);
+});
+
+test("campanhas simultâneas respeitam o limite", async () => {
+  const b = abrirBanco(":memory:");
+  const clientes = lerCsv("t,n,c\n5513999990001,A,sim\n5513999990002,B,sim\n5513999990003,C,sim");
+  const o = { limite: 2, simular: false, pausaMs: 1, enviar: async () => {} };
+  const [a, c] = await Promise.all([disparar(b, clientes, { ...o, campanha: "x" }), disparar(b, clientes.slice().reverse(), { ...o, campanha: "y" })]);
+  assert.equal(b.destinatariosDesde(0), 2);
+  assert.ok(a.pendentes + c.pendentes > 0);
+});
+
+test("variações de SAIR", () => {
+  for (const texto of ["*SAIR*", "sair 🙏", "Parar promoções"]) {
+    assert.equal(responder(abrirBanco(":memory:"), m, "whatsapp", "5513", texto, util), m.saiu, texto);
+  }
 });

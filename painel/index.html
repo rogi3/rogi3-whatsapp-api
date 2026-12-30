@@ -11,59 +11,79 @@
   <form id="entrar">
     <h1>Painel de atendimento</h1>
     <label>Senha <input type="password" id="senha" required autocomplete="current-password"></label>
+    <label class="opcao"><input type="checkbox" id="mostrar"> Mostrar senha</label>
     <button>Entrar</button>
   </form>
+
+  <!-- Atalhos fixos no topo, para não precisar rolar muito no celular -->
+  <nav id="menu" aria-label="Partes do painel" hidden>
+    <a href="#robo">Robô</a>
+    <a href="#testar">Testar</a>
+    <a href="#textos">Mensagens</a>
+    <a href="#campanha">Campanha</a>
+  </nav>
 
   <main id="painel" hidden>
     <h1>Painel de atendimento</h1>
 
     <!-- 2. Situação do robô -->
-    <section>
-      <h2>Robô</h2>
-      <p id="situacao"></p>
+    <section id="robo" aria-labelledby="t-robo">
+      <h2 id="t-robo">Robô</h2>
+      <p id="situacao" role="status"></p>
       <p id="conexoes"></p>
       <button type="button" id="pausa"></button>
     </section>
 
     <!-- 3. Simulador: funciona sem as chaves da Meta -->
-    <section>
-      <h2>Testar respostas</h2>
-      <p>Nada é enviado. Salve as mensagens antes de testar as mudanças.</p>
-      <div id="conversa" aria-live="polite"></div>
+    <section id="testar" aria-labelledby="t-testar">
+      <h2 id="t-testar">Testar respostas</h2>
+      <p>Escreva como se fosse uma cliente. Nada é enviado de verdade.</p>
+      <p class="alerta" id="teste-alerta" hidden>Há mudanças não salvas: o teste usa as mensagens já salvas.</p>
+      <div id="conversa" role="log" aria-label="Conversa de teste"></div>
       <form id="teste">
-        <input id="texto" placeholder="Ex.: qual o valor?" aria-label="Mensagem de teste" required>
+        <input id="texto" placeholder="Ex.: qual o valor?" aria-label="Mensagem de teste" autocomplete="off" enterkeyhint="send" required>
         <button>Enviar teste</button>
       </form>
     </section>
 
     <!-- 4. Textos e horário (os campos são criados pelo painel.js) -->
-    <section>
-      <h2>Mensagens</h2>
+    <section id="textos" aria-labelledby="t-textos">
+      <h2 id="t-textos">Mensagens</h2>
       <form id="mensagens">
         <div id="campos"></div>
         <h3>Respostas por palavra</h3>
+        <p>Quando a cliente escrever uma das palavras, o robô manda a resposta.</p>
         <div id="regras"></div>
-        <button type="button" id="nova">Adicionar resposta</button>
-        <button>Salvar mensagens</button>
+        <button type="button" id="nova" class="secundario">+ Adicionar resposta</button>
+        <!-- Com mudanças pendentes, esta barra acompanha a rolagem -->
+        <div class="barra">
+          <span id="estado-salvo" role="status"></span>
+          <button type="button" id="desfazer" class="secundario">Desfazer</button>
+          <button id="salvar">Salvar mensagens</button>
+        </div>
       </form>
     </section>
 
     <!-- 5. Campanha do WhatsApp -->
-    <section>
-      <h2>Campanha no WhatsApp</h2>
-      <label>Nome do modelo aprovado pela Meta <input id="modelo" placeholder="lembrete_retorno"></label>
+    <section id="campanha" aria-labelledby="t-campanha">
+      <h2 id="t-campanha">Campanha no WhatsApp</h2>
+      <label>Nome do modelo aprovado pela Meta
+        <input id="modelo" placeholder="lembrete_retorno" autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="dica-modelo">
+      </label>
+      <p class="dica" id="dica-modelo">Só letras minúsculas, números e _ (sem espaços).</p>
       <label>Clientes, uma por linha
-        <textarea id="csv" rows="6">telefone,nome,consentimento
+        <textarea id="csv" rows="6" spellcheck="false" autocapitalize="none" aria-describedby="dica-csv">telefone,nome,consentimento
 </textarea>
       </label>
-      <p>Formato: 5513999999999,Maria,sim</p>
-      <button type="button" id="simular">Simular</button>
-      <button type="button" id="enviar">Enviar de verdade</button>
-      <button type="button" id="atualizar">Ver andamento</button>
+      <p class="dica" id="dica-csv">Deixe a primeira linha como está. Depois escreva telefone (55 + DDD + número), nome e sim ou nao. Exemplo: 5513999999999,Maria,sim</p>
+      <button type="button" id="simular">1. Simular (não envia)</button>
+      <button type="button" id="enviar">2. Enviar de verdade</button>
+      <button type="button" id="atualizar" class="secundario">Ver andamento</button>
+      <p id="andamento" role="status"></p>
     </section>
   </main>
 
-  <p id="aviso" role="status"></p>
+  <div id="aviso" role="alert"></div>
   <script src="painel.js"></script>
 </body>
 </html>

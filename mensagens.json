@@ -6,6 +6,7 @@
   "atendente": "Certo! Vou deixar sua conversa para a Gabriella responder pessoalmente.",
   "saiu": "Pronto, você não vai mais receber mensagens automáticas. Para voltar, escreva VOLTAR.",
   "voltou": "Que bom! As mensagens automáticas foram reativadas.",
+  "midia": "Recebi! 😊 A Gabriella vai olhar e responder assim que puder.",
   "regras": [
     { "palavras": ["preço", "preco", "valor", "quanto"], "resposta": "O valor depende do serviço e do comprimento do cabelo. Qual serviço você quer? Se puder, mande uma foto." },
     { "palavras": ["endereço", "endereco", "onde", "local"], "resposta": "Atendemos no Salão Nale Beauty Hair, em Peruíbe - SP, com hora marcada." },
