@@ -5,7 +5,8 @@ Node 22.13+, sem dependências. Projeto **privado**.
 ## Estrutura dos arquivos
     src/server.ts    início: lê .env e mensagens.json, liga e desliga o servidor
     src/config.ts    avisa o que falta no .env
-    src/app.ts       webhook da Meta: assinatura, leitura das mensagens, envio da resposta
+    src/app.ts       servidor: recebe o webhook e envia a resposta
+    src/webhook.ts   lê o aviso da Meta e confere a assinatura
     src/bot.ts       escolhe a resposta (SAIR, VOLTAR, ATENDENTE, palavras, horário)
     src/meta.ts      chamadas às APIs do WhatsApp e Instagram
     src/envio.ts     campanha: consentimento, saída, repetição e limite de 24 h

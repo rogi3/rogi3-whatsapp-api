@@ -17,6 +17,11 @@ const mensagens = {
 
 for (const aviso of avisosDeConfiguracao(process.env)) console.warn(`ATENÇÃO: ${aviso}`);
 
+// Faxina: apaga o registro de mensagens com mais de 30 dias, ao ligar e uma vez por dia.
+const faxina = () => banco.limparEventos(Date.now() - 30 * 24 * 3600_000);
+faxina();
+setInterval(faxina, 24 * 3600_000).unref();
+
 // Rede de segurança: registra o erro sem derrubar o atendimento.
 process.on("unhandledRejection", (e) => console.error("Erro não tratado:", e instanceof Error ? e.message : e));
 

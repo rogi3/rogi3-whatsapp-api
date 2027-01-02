@@ -21,6 +21,10 @@ const ARQUIVOS: Record<string, [string, string]> = {
   "/painel.js": ["painel.js", "text/javascript"],
 };
 
+// Os arquivos do painel são lidos uma vez, ao ligar. Alterou uma tela? Reinicie o servidor.
+const TELAS = new Map(Object.entries(ARQUIVOS).map(([rota, [nome, tipo]]) =>
+  [rota, { tipo, conteudo: readFileSync(new URL(`../painel/${nome}`, import.meta.url)) }]));
+
 const hash = (t: string) => createHash("sha256").update(t).digest();
 
 function json(res: ServerResponse, status: number, dados: unknown) {
@@ -56,14 +60,14 @@ export function criarPainel({ senha, banco, mensagens, enviarModelo }: OpcoesPai
   let erros: number[] = []; // trava simples contra tentativas de senha
 
   return async function painel(req: IncomingMessage, res: ServerResponse, caminho: string) {
-    const arquivo = ARQUIVOS[caminho];
-    if (req.method === "GET" && arquivo) {
+    const tela = TELAS.get(caminho);
+    if (req.method === "GET" && tela) {
       res.writeHead(200, {
-        "content-type": `${arquivo[1]}; charset=utf-8`,
+        "content-type": `${tela.tipo}; charset=utf-8`,
         "content-security-policy": "default-src 'self'; frame-ancestors 'none'",
         "x-content-type-options": "nosniff",
       });
-      return res.end(readFileSync(new URL(`../painel/${arquivo[0]}`, import.meta.url)));
+      return res.end(tela.conteudo);
     }
     if (!caminho.startsWith("/api/")) return json(res, 404, { erro: "Não encontrado" });
     if (senha.length < 8) return json(res, 503, { erro: "Defina PAINEL_SENHA (mínimo 8 caracteres) e reinicie." });
