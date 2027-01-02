@@ -44,7 +44,7 @@ Painel: http://localhost:3000  |  Webhook: /webhook
 No navegador: **http://localhost:3000**
 
 1. Digite a senha (`minhasenha123`)
-2. Vá na seção **Testar respostas**
+2. Use o campo **Testar uma frase**
 3. Escreva como se fosse uma cliente:
    - `oi`
    - `qual o preço?`
@@ -56,13 +56,12 @@ No navegador: **http://localhost:3000**
 Nada é enviado de verdade. É só simulação.
 
 ### 6. Edite palavras-chave
-1. Role até **Mensagens**
-2. Em **Respostas por palavra**, clique **+ Adicionar resposta**
-3. Exemplo:
+1. Em **Palavras-chave**, toque em **+ Adicionar palavra-chave**
+2. Exemplo:
    - Palavras: `promocao, desconto, oferta`
    - Resposta: `Temos promoção neste mês! Quer saber mais?`
-4. Clique **Salvar mensagens**
-5. Volte em **Testar** e digite `tem promoção?`
+3. Toque em **Salvar**
+4. Em **Testar uma frase**, digite `tem promocao?`
 
 ---
 

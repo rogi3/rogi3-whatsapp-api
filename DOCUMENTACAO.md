@@ -111,10 +111,9 @@ API de atendimento automático **WhatsApp + Instagram** para a Gabriella.
 ### Pelo painel (recomendado)
 1. Abra o endereço do servidor no navegador
 2. Entre com a `PAINEL_SENHA`
-3. Vá em **Mensagens**
-4. Em **Respostas por palavra**, clique em **+ Adicionar resposta**
-5. Digite as palavras (separadas por vírgula) e a resposta
-6. Clique em **Salvar mensagens**
+3. Em **Palavras-chave**, toque em **+ Adicionar palavra-chave**
+4. Digite as palavras (separadas por vírgula) e a resposta
+5. Toque em **Salvar**
 
 ### Pelo arquivo `mensagens.json`
 ```json
